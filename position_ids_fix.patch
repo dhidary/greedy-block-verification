@@ -1,0 +1,21 @@
+diff --git a/inference_util.py b/inference_util.py
+index c432d21..1d2f4cf 100644
+--- a/inference_util.py
++++ b/inference_util.py
+@@ -114,12 +114,16 @@ def target_tree_pass(
+     mask = mask.unsqueeze(0).unsqueeze(0)
+ 
+     # Perform the batched target model forward pass with the tree attn mask, updating the target KV-cache.
++    positions = torch.tensor(
++        [[cached_len + prefix.count(",") for prefix in q_prefixes]], device=device
++    )
+     p_out = p_model(
+         q_tokens,
+         use_cache=True,
+         return_dict=True,
+         past_key_values=p_cache,
+         attention_mask={"full_attention": mask},
++        position_ids=positions,
+     )
+     p_cache = p_out.past_key_values
+ 
